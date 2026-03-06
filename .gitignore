@@ -1,0 +1,49 @@
+# Dependencies
+frontend/node_modules/
+
+# Build outputs
+frontend/dist/
+build/bin/
+
+# Environment files (contain secrets)
+.env
+backend/.env
+
+# SQLite database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.sw?
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Wails
+frontend/src/wailsjs/
+
+# Compiled binaries
+backend/main
+backend/main-linux
+backend/main.go.bak
+
+# Test results
+frontend/test-results/
+
+# Backup files
+*.bak
+
+# Logs
+*.log
