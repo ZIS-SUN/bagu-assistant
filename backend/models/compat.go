@@ -2,6 +2,7 @@ package models
 
 import (
 	"bagu-assistant/backend/config"
+	"fmt"
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -42,7 +43,8 @@ func NowExpr() string {
 // DateSubDays returns a SQL expression for "now minus N days".
 func DateSubDays(days int) clause.Expr {
 	if config.IsSQLite() {
-		return gorm.Expr("datetime('now','localtime','-? day')", days)
+		modifier := fmt.Sprintf("-%d day", days)
+		return gorm.Expr("datetime('now','localtime',?)", modifier)
 	}
 	return gorm.Expr("DATE_SUB(NOW(), INTERVAL ? DAY)", days)
 }

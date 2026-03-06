@@ -43,8 +43,9 @@ export async function stopAndTranscribe(): Promise<string> {
 
     mediaRecorder.onstop = async () => {
       const blob = new Blob(audioChunks, { type: audioChunks[0]?.type || 'audio/webm' })
-      mediaRecorder?.stream.getTracks().forEach(t => t.stop())
+      const stream = mediaRecorder?.stream
       mediaRecorder = null
+      stream?.getTracks().forEach(t => t.stop())
 
       const formData = new FormData()
       const ext = blob.type.includes('mp4') ? 'mp4' : 'webm'

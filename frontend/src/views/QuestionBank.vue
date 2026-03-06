@@ -115,12 +115,12 @@ function undoDelete() {
 }
 
 onUnmounted(() => {
-  // Execute all pending deletes immediately on unmount
-  undoQueue.value.forEach(async (item) => {
-    clearTimeout(item.timer)
-    try { await deleteQuestion(item.question.id) } catch { /* ignore */ }
-  })
+  const items = [...undoQueue.value]
   undoQueue.value = []
+  for (const item of items) {
+    clearTimeout(item.timer)
+    deleteQuestion(item.question.id).catch(() => {})
+  }
 })
 
 async function loadQuestions() {
@@ -516,16 +516,16 @@ onMounted(() => {
 
 .filter-card {
   background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--border-width-base) solid var(--color-border);
+  border-radius: var(--radius-xl);
   padding: var(--space-5);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-6);
   box-shadow: var(--shadow-3d-card);
-  transition: transform var(--duration-normal) cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow var(--duration-normal) cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all var(--duration-fast) var(--ease-out);
 }
 .filter-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 40px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.03);
+  transform: translate(-4px, -4px);
+  box-shadow: var(--shadow-3d-card-hover);
 }
 
 .filter-bar {
@@ -549,14 +549,14 @@ onMounted(() => {
 
 .table-card {
   background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--border-width-base) solid var(--color-border);
+  border-radius: var(--radius-xl);
   padding: var(--space-6);
   box-shadow: var(--shadow-3d-card);
 }
 
 .question-title {
-  font-weight: var(--font-medium);
+  font-weight: var(--font-bold);
   color: var(--color-text-primary);
 }
 
@@ -632,25 +632,27 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-4) var(--space-6);
   background: var(--color-text-primary);
   color: var(--color-bg-primary);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  font-size: var(--text-sm);
+  border: var(--border-width-base) solid var(--color-border);
+  border-radius: var(--radius-full);
+  box-shadow: 4px 4px 0px var(--color-border);
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
   white-space: nowrap;
 }
 
 .undo-text {
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .undo-btn {
   background: transparent;
   border: none;
   color: var(--color-warning);
-  font-weight: var(--font-semibold);
-  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  font-size: var(--text-base);
   cursor: pointer;
   padding: 0;
   text-decoration: underline;
@@ -664,6 +666,6 @@ onMounted(() => {
 .undo-slide-enter-from,
 .undo-slide-leave-to {
   opacity: 0;
-  transform: translateX(-50%) translateY(16px);
+  transform: translateX(-50%) translateY(24px);
 }
 </style>

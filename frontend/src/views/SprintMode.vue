@@ -252,8 +252,8 @@ onMounted(() => {
         <div class="sprint-calendar">
           <div v-for="day in sprintDays" :key="day.id" :class="['sprint-day', dayStatusClass(day)]">
             <div class="day-number">D{{ day.day_number }}</div>
-            <div class="day-date">{{ day.date.slice(5) }}</div>
-            <div class="day-focus">{{ day.focus.slice(0, 8) }}...</div>
+            <div class="day-date">{{ (day.date ?? '').slice(5) }}</div>
+            <div class="day-focus">{{ (day.focus ?? '').slice(0, 8) }}{{ (day.focus?.length ?? 0) > 8 ? '...' : '' }}</div>
             <div class="day-progress">
               <span v-if="day.completed">✅</span>
               <span v-else-if="day.done_count > 0">{{ day.done_count }}/{{ day.target_count }}</span>
@@ -344,9 +344,16 @@ onMounted(() => {
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
-  margin-bottom: 16px;
+  border-radius: var(--radius-2xl);
+  border: var(--border-width-base) solid var(--color-border);
+  box-shadow: var(--shadow-3d-card);
+  margin-bottom: var(--space-6);
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.sprint-hero:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: var(--shadow-3d-card-hover);
 }
 
 .sprint-countdown {
@@ -355,32 +362,37 @@ onMounted(() => {
 }
 
 .countdown-number {
-  font-size: 64px;
-  font-weight: 800;
+  font-size: 72px;
+  font-weight: var(--font-bold);
   color: var(--color-danger);
   line-height: 1;
 }
 
 .countdown-label {
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: var(--font-bold);
   color: var(--color-text-tertiary);
-  margin-top: 4px;
+  margin-top: 8px;
+  text-transform: uppercase;
 }
 
 .sprint-info h3 {
-  font-size: 22px;
+  font-size: 28px;
+  font-weight: var(--font-bold);
   margin: 0 0 8px;
+  text-transform: uppercase;
 }
 
 .sprint-info p {
   color: var(--color-text-secondary);
+  font-size: 16px;
   margin: 0;
 }
 
 .sprint-stats {
   display: flex;
-  gap: 24px;
-  margin-top: 16px;
+  gap: 32px;
+  margin-top: 24px;
 }
 
 .sprint-stat {
@@ -389,40 +401,46 @@ onMounted(() => {
 }
 
 .stat-num {
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 32px;
+  font-weight: var(--font-bold);
 }
 
 .stat-text {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: var(--font-bold);
   color: var(--color-text-tertiary);
+  text-transform: uppercase;
 }
 
 .today-card {
-  border-left: 4px solid var(--color-accent);
+  border-left: 6px solid var(--color-accent) !important;
 }
 
 .sprint-calendar {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: 8px;
+  gap: 12px;
 }
 
 .sprint-day {
   padding: 12px 8px;
   border-radius: var(--radius-md);
   text-align: center;
-  border: 1px solid var(--color-border);
-  transition: transform 0.2s;
+  border: 2px solid var(--color-border);
+  transition: all 0.2s;
+  box-shadow: 2px 2px 0px var(--color-border);
+  background: var(--color-bg-card);
 }
 
 .sprint-day:hover {
-  transform: scale(1.05);
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0px var(--color-border);
 }
 
 .day-today {
   border-color: var(--color-accent);
   background: var(--color-accent-light);
+  box-shadow: 2px 2px 0px var(--color-accent);
 }
 
 .day-done {
@@ -433,7 +451,7 @@ onMounted(() => {
 .day-missed {
   background: rgba(var(--color-danger-rgb, 245, 108, 108), 0.1);
   border-color: var(--color-danger);
-  opacity: 0.7;
+  opacity: 0.8;
 }
 
 .day-future {
@@ -441,25 +459,28 @@ onMounted(() => {
 }
 
 .day-number {
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: var(--font-bold);
+  font-size: 16px;
   color: var(--color-text-primary);
 }
 
 .day-date {
   font-size: 11px;
+  font-weight: var(--font-bold);
   color: var(--color-text-tertiary);
+  margin-top: 2px;
 }
 
 .day-focus {
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: var(--font-medium);
   color: var(--color-text-secondary);
-  margin: 4px 0;
+  margin: 6px 0;
 }
 
 .day-progress {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: var(--font-bold);
 }
 
 @media (max-width: 768px) {

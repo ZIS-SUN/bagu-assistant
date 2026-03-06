@@ -277,17 +277,25 @@ func GetSprintReport(c *gin.Context) {
 
 func DeleteSprint(c *gin.Context) {
 	id := c.Param("id")
-	if err := models.DB.Where("sprint_id = ?", id).Delete(&models.SprintDay{}).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "删除冲刺日程失败"})
-		return
-	}
-	result := models.DB.Delete(&models.SprintPlan{}, id)
-	if result.Error != nil {
+	err := models.DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("sprint_id = ?", id).Delete(&models.SprintDay{}).Error; err != nil {
+			return err
+		}
+		result := tx.Delete(&models.SprintPlan{}, id)
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+		return nil
+	})
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "计划不存在"})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "删除冲刺计划失败"})
-		return
-	}
-	if result.RowsAffected == 0 {
-		c.JSON(http.StatusNotFound, gin.H{"error": "计划不存在"})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "已删除"})

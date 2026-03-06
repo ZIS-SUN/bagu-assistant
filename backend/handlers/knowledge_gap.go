@@ -40,12 +40,13 @@ func GetKnowledgeGapStats(c *gin.Context) {
 		Count(&resolvedThisWeek)
 
 	type CategoryGap struct {
+		CategoryID   uint   `json:"category_id"`
 		CategoryName string `json:"category_name"`
 		Count        int64  `json:"count"`
 	}
 	var topCategories []CategoryGap
 	models.DB.Raw(`
-		SELECT c.name as category_name, COUNT(*) as count
+		SELECT c.id as category_id, c.name as category_name, COUNT(*) as count
 		FROM knowledge_gaps kg
 		JOIN questions q ON q.id = kg.question_id
 		JOIN categories c ON c.id = q.category_id

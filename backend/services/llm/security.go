@@ -42,6 +42,11 @@ func ValidateBaseURL(provider, rawBaseURL string) error {
 		return fmt.Errorf("base_url host is not allowed")
 	}
 
+	// "custom" provider allows any non-local HTTPS host
+	if p == "custom" {
+		return nil
+	}
+
 	allowedHosts := make(map[string]struct{})
 	for _, h := range defaultProviderHosts[p] {
 		allowedHosts[h] = struct{}{}

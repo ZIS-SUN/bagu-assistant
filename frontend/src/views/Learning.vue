@@ -1588,7 +1588,7 @@ onUnmounted(() => {
                   🧠 生成记忆口诀
                 </el-button>
               </div>
-              <div style="white-space: pre-wrap; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; background: var(--el-fill-color-light); padding: 12px; border-radius: 8px;">{{ gradeResult.standard_answer }}</div>
+              <div style="white-space: pre-wrap; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; background: var(--el-fill-color-light); padding: 12px; border-radius: 8px;">{{ gradeResult.standard_answer || currentQuestion?.answer || '' }}</div>
               <div v-if="mnemonicText" style="margin-top: 12px;">
                 <div style="font-weight: 600; margin-bottom: 6px;">🧠 记忆口诀</div>
                 <div class="markdown-body" style="font-size: 14px; background: var(--el-fill-color-light); padding: 12px; border-radius: 8px;" v-html="renderMd(mnemonicText)" />
@@ -1637,8 +1637,10 @@ onUnmounted(() => {
         </el-card>
 
         <el-card v-if="gradeResult" style="margin-top: 16px;">
-          <template #header><span style="font-weight: 600;">AI 评分结果</span></template>
-          <div style="white-space: pre-wrap; line-height: 1.8;">{{ gradeResult.feedback }}</div>
+          <template #header><span style="font-weight: 600;">AI 评分结果 {{ gradeResult.score != null ? `(${gradeResult.score}分)` : '' }}</span></template>
+          <div v-if="gradeResult.coverage" style="margin-bottom: 8px; font-size: 14px;">📊 {{ gradeResult.coverage }}</div>
+          <div v-if="gradeResult.key_points_missed" style="margin-bottom: 8px; font-size: 14px; color: var(--el-color-danger);">❌ 遗漏：{{ gradeResult.key_points_missed }}</div>
+          <div style="white-space: pre-wrap; line-height: 1.8;">{{ gradeResult.suggestions || gradeResult.feedback || '' }}</div>
           <div style="margin-top: 16px; text-align: center;">
             <el-button type="danger" :disabled="masterySubmitting" @click="rateMastery(1)">生疏</el-button>
             <el-button type="warning" :disabled="masterySubmitting" @click="rateMastery(2)">熟悉</el-button>
@@ -1922,47 +1924,50 @@ onUnmounted(() => {
 .mode-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .mode-card {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--border-width-base) solid var(--color-border);
+  border-radius: var(--radius-xl);
   padding: var(--space-5);
   text-align: center;
   cursor: pointer;
   background: var(--color-bg-card);
   box-shadow: var(--shadow-3d-card);
-  transition: transform var(--duration-normal) cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow var(--duration-normal) cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all var(--duration-fast) var(--ease-out);
 }
 
 .mode-card:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 16px 40px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.03);
+  transform: translate(-4px, -4px);
+  box-shadow: var(--shadow-3d-card-hover);
+  background: var(--color-bg-tertiary);
 }
 
 .mode-card.selected {
-  border: 2px solid var(--color-accent);
+  border: var(--border-width-thick) solid var(--color-accent);
   background: var(--color-accent-light);
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 16px 40px rgba(0, 113, 227, 0.15);
+  transform: translate(-4px, -4px);
+  box-shadow: 6px 6px 0px var(--color-accent);
 }
 
 .mode-emoji {
-  font-size: var(--text-3xl);
-  margin-bottom: var(--space-2);
+  font-size: var(--text-4xl);
+  margin-bottom: var(--space-3);
 }
 
 .mode-name {
   font-size: var(--text-lg);
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-bold);
   color: var(--color-text-primary);
+  text-transform: uppercase;
 }
 
 .mode-desc {
   font-size: var(--text-sm);
   color: var(--color-text-tertiary);
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
+  font-weight: var(--font-medium);
 }
 
 @media (max-width: 768px) {
@@ -1972,10 +1977,10 @@ onUnmounted(() => {
 }
 
 .chat-input-area {
-  padding: 12px 16px;
-  border-top: 1px solid var(--color-border);
+  padding: 16px;
+  border-top: var(--border-width-base) solid var(--color-border);
   display: flex;
-  gap: 8px;
+  gap: 12px;
   align-items: center;
 }
 
@@ -1992,7 +1997,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   opacity: 0.4;
   transition: opacity 0.3s, transform 0.3s;
 }
@@ -2007,46 +2012,52 @@ onUnmounted(() => {
 }
 
 .step-dot {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: var(--color-border);
+  border: 2px solid var(--color-border);
+  background: var(--color-bg-card);
   color: var(--color-text-tertiary);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
-  font-size: var(--text-sm);
-  transition: background 0.3s, color 0.3s;
+  font-weight: var(--font-bold);
+  font-size: var(--text-base);
+  transition: all 0.3s;
+  box-shadow: 2px 2px 0px var(--color-border);
 }
 
 .feynman-step.active .step-dot {
   background: var(--color-accent);
   color: #fff;
+  border-color: var(--color-border);
 }
 
 .feynman-step.done .step-dot {
   background: var(--color-success);
   color: #fff;
+  border-color: var(--color-border);
 }
 
 .step-label {
   font-size: var(--text-xs);
   color: var(--color-text-tertiary);
   white-space: nowrap;
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
 }
 
 .feynman-step.active .step-label {
   color: var(--color-accent);
-  font-weight: 600;
+  font-weight: var(--font-bold);
 }
 
 .step-line {
   width: 40px;
-  height: 2px;
+  height: 3px;
   background: var(--color-border);
-  margin: 0 var(--space-1);
-  margin-bottom: 20px;
+  margin: 0 var(--space-2);
+  margin-bottom: 24px;
   transition: background 0.3s;
 }
 
@@ -2058,17 +2069,21 @@ onUnmounted(() => {
   display: flex;
   justify-content: center;
   gap: var(--space-4);
-  margin-top: var(--space-4);
+  margin-top: var(--space-6);
   padding: var(--space-2);
-  opacity: 0.4;
+  opacity: 0.6;
   font-size: var(--text-xs);
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
 }
 
 .shortcut-hints span {
-  padding: 2px 8px;
-  border: 1px solid var(--color-border);
+  padding: 4px 10px;
+  border: 2px solid var(--color-border);
   border-radius: var(--radius-sm);
+  box-shadow: 2px 2px 0px var(--color-border);
+  background: var(--color-bg-card);
 }
 
 .session-timeline {
@@ -2077,15 +2092,22 @@ onUnmounted(() => {
 }
 
 .timeline-item {
-  padding: 8px 12px;
-  border-left: 3px solid var(--color-border);
-  margin-bottom: 4px;
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 12px 16px;
+  border-left: 4px solid var(--color-border);
+  border-top: 2px solid var(--color-border);
+  border-right: 2px solid var(--color-border);
+  border-bottom: 2px solid var(--color-border);
+  margin-bottom: 8px;
+  border-radius: var(--radius-md);
   transition: background 0.2s;
+  box-shadow: 2px 2px 0px var(--color-border);
+  background: var(--color-bg-card);
 }
 
 .timeline-item:hover {
   background: var(--color-bg-tertiary);
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0px var(--color-border);
 }
 
 .timeline-best {
@@ -2099,15 +2121,16 @@ onUnmounted(() => {
 }
 
 .timeline-title {
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: var(--font-bold);
   color: var(--color-text-primary);
 }
 
 /* Grade detail expand/collapse transition */
 .grade-expand-enter-active,
 .grade-expand-leave-active {
-  transition: opacity var(--duration-normal) var(--ease-out),
-              max-height var(--duration-normal) var(--ease-out);
+  transition: opacity var(--duration-fast) var(--ease-out),
+              max-height var(--duration-fast) var(--ease-out);
   max-height: 600px;
   overflow: hidden;
 }
@@ -2121,7 +2144,7 @@ onUnmounted(() => {
 /* Fade utility */
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity var(--duration-normal) var(--ease-out);
+  transition: opacity var(--duration-fast) var(--ease-out);
 }
 
 .fade-enter-from,
@@ -2131,102 +2154,109 @@ onUnmounted(() => {
 
 /* ── Grade Result Card ── */
 .grade-result-card {
-  border: none;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  border: var(--border-width-base) solid var(--color-border) !important;
+  box-shadow: var(--shadow-3d-card) !important;
 }
 
 .grade-score-row {
   display: flex;
   align-items: center;
-  gap: 20px;
-  margin-bottom: 16px;
+  gap: 24px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
 }
 
 .grade-score-circle {
-  width: 88px;
-  height: 88px;
+  width: 100px;
+  height: 100px;
   border-radius: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 4px solid;
+  border: 4px solid var(--color-border);
+  box-shadow: 4px 4px 0px var(--color-border);
 }
 
 .grade-score-circle.grade-excellent {
-  border-color: var(--el-color-success);
-  background: var(--el-color-success-light-9);
+  background: var(--color-success);
+  color: white;
 }
 
 .grade-score-circle.grade-pass {
-  border-color: var(--el-color-warning);
-  background: var(--el-color-warning-light-9);
+  background: var(--color-warning);
+  color: black;
 }
 
 .grade-score-circle.grade-fail {
-  border-color: var(--el-color-danger);
-  background: var(--el-color-danger-light-9);
+  background: var(--color-danger);
+  color: white;
 }
 
 .grade-score-num {
-  font-size: 30px;
-  font-weight: 700;
+  font-size: 36px;
+  font-weight: var(--font-bold);
   line-height: 1;
 }
 
 .grade-score-unit {
-  font-size: 12px;
-  color: var(--color-text-tertiary);
-  margin-top: 2px;
+  font-size: 14px;
+  font-weight: var(--font-bold);
+  margin-top: 4px;
 }
 
-.grade-excellent .grade-score-num { color: var(--el-color-success); }
-.grade-pass     .grade-score-num { color: var(--el-color-warning); }
-.grade-fail     .grade-score-num { color: var(--el-color-danger); }
+.grade-excellent .grade-score-num, .grade-excellent .grade-score-unit { color: white; }
+.grade-pass     .grade-score-num, .grade-pass .grade-score-unit { color: black; }
+.grade-fail     .grade-score-num, .grade-fail .grade-score-unit { color: white; }
 
 .grade-meta {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 .grade-coverage-box {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 10px 14px;
-  background: var(--el-fill-color-light);
-  border-radius: 8px;
-  margin-bottom: 12px;
-  font-size: 14px;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--color-bg-tertiary);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  font-size: 15px;
+  font-weight: var(--font-medium);
   line-height: 1.7;
+  box-shadow: 2px 2px 0px var(--color-border);
 }
 
 .grade-missed-box {
-  padding: 12px 14px;
-  background: var(--el-color-danger-light-9);
-  border: 1px solid var(--el-color-danger-light-5);
-  border-radius: 8px;
-  margin-bottom: 12px;
+  padding: 12px 16px;
+  background: var(--color-danger-light);
+  border: 2px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  box-shadow: 2px 2px 0px var(--color-danger);
 }
 
 .grade-suggestions-box {
-  padding: 12px 14px;
-  background: var(--el-color-primary-light-9);
-  border: 1px solid var(--el-color-primary-light-5);
-  border-radius: 8px;
-  margin-bottom: 12px;
+  padding: 12px 16px;
+  background: var(--color-accent-light);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  box-shadow: 2px 2px 0px var(--color-accent);
 }
 
 .grade-section-title {
-  font-weight: 600;
-  font-size: 13px;
+  font-weight: var(--font-bold);
+  font-size: 15px;
   color: var(--color-text-primary);
+  text-transform: uppercase;
 }
 
 .grade-section-icon {
-  margin-right: 4px;
+  margin-right: 6px;
 }
 </style>

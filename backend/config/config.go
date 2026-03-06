@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -54,7 +55,7 @@ func Load() error {
 		AppConfig.APIKey = generateRandomToken(32)
 	}
 	if strings.TrimSpace(AppConfig.EncryptionKey) == "" || AppConfig.EncryptionKey == insecureDefaultEncryptionKey {
-		AppConfig.EncryptionKey = generateRandomToken(32)
+		AppConfig.EncryptionKey = loadOrCreatePersistentKey()
 	}
 
 	// MySQL mode still requires DB_PASSWORD
@@ -106,6 +107,26 @@ func generateRandomToken(length int) string {
 	b := make([]byte, length)
 	_, _ = rand.Read(b)
 	return hex.EncodeToString(b)[:length]
+}
+
+// loadOrCreatePersistentKey reads a persistent encryption key from the data
+// directory so that encrypted API keys survive application restarts.
+func loadOrCreatePersistentKey() string {
+	dir := dataDir()
+	keyFile := filepath.Join(dir, ".encryption_key")
+	data, err := os.ReadFile(keyFile)
+	if err == nil {
+		key := strings.TrimSpace(string(data))
+		if len(key) >= 32 {
+			return key
+		}
+	}
+	key := generateRandomToken(64)
+	_ = os.MkdirAll(dir, 0o755)
+	if err := os.WriteFile(keyFile, []byte(key), 0o600); err != nil {
+		log.Printf("Warning: could not persist encryption key: %v", err)
+	}
+	return key
 }
 
 func getEnv(key, fallback string) string {
